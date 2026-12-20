@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Neon Stride</title>
-<meta name="claude:search" content="Neon Stride is an original one-button rhythm runner game with twelve themed neon worlds, eight player forms, gates, easy mode, an AI autoplay mode and a shared leaderboard. Players tap or hold to jump through shadowed, dynamically lit 3D or flat neon courses set to generated acoustic-instrument music: guitar, piano, strings, marimba, taiko, koto and jazz. It is an auto-runner platformer in the style of rhythm-based obstacle games.">
+<meta name="claude:search" content="Neon Stride is an original one-button rhythm runner game with twenty themed neon worlds, eight player forms, gates, easy mode, an AI autoplay mode and a shared leaderboard. Players tap or hold to jump through shadowed, dynamically lit 3D or flat neon courses set to generated acoustic-instrument music: guitar, piano, strings, marimba, taiko, koto and jazz. It is an auto-runner platformer in the style of rhythm-based obstacle games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,400;0,600;0,700;1,700&display=swap" rel="stylesheet">
@@ -72,6 +72,8 @@ body:not(.g3d) #g3d{display:none}
 .btn.active{border-color:var(--mint);box-shadow:inset 0 0 0 1px var(--mint)}
 .speedBox{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 14px;color:var(--muted);font-size:14px}
 .speedBox[hidden]{display:none}
+.speedBox .spdNote{flex-basis:100%;font-size:12px;opacity:.75}
+.speedBox .spd.slow[hidden]{display:none}
 .menu .btn.active{border-color:#7ef2b0;box-shadow:inset 0 0 0 1px #7ef2b0}
 .btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 h2{margin:0 0 4px;font-size:30px;font-weight:700}
@@ -188,7 +190,7 @@ h2{margin:0 0 4px;font-size:30px;font-weight:700}
   <section class="screen on" id="s-menu">
     <div class="menu stagger">
       <h1 class="logo"><span>Neon</span><span>Stride</span></h1>
-      <p class="tag">One button, eight forms, twelve worlds. Every course has its own look and a soundtrack the game composes itself.</p>
+      <p class="tag">One button, eight forms, twenty worlds. Every course has its own look and a soundtrack the game composes itself.</p>
       <div class="who" id="who"><span id="whoText">Connecting to your account…</span><button class="btn small" id="whoBtn" hidden>Create player</button></div>
       <div class="actions stagger">
         <button class="btn primary" data-go="levels">Choose a course</button>
@@ -205,7 +207,7 @@ h2{margin:0 0 4px;font-size:30px;font-weight:700}
     <div class="panel">
       <div class="head"><h2>Courses</h2><div class="row"><button class="btn small easyToggle" aria-pressed="false">Easy mode: off</button><button class="btn small aiToggle" aria-pressed="false">AI autoplay: off</button><button class="btn small" data-go="menu">Back</button></div></div>
       <p class="sub">Easy mode respawns you a moment before each crash. Practice lets you drop checkpoints. Only normal clears count as fully cleared.</p>
-      <div class="speedBox" hidden><span>Easy speed</span><button class="btn small spd" data-spd="1">100%</button><button class="btn small spd" data-spd="0.7">70%</button><button class="btn small spd" data-spd="0.4">40%</button></div>
+      <div class="speedBox"><span>Speed</span><button class="btn small spd slow" data-spd="0.4">40%</button><button class="btn small spd slow" data-spd="0.7">70%</button><button class="btn small spd" data-spd="1">×1</button><button class="btn small spd" data-spd="2">×2</button><button class="btn small spd" data-spd="4">×4</button></div>
       <div id="courseList" class="stagger"></div>
     </div>
   </section>
@@ -234,7 +236,7 @@ h2{margin:0 0 4px;font-size:30px;font-weight:700}
       </dl>
       <h3>Modes</h3>
       <dl>
-        <dt>Courses</dt><dd>Twelve themed tracks from gentle to brutal.</dd>
+        <dt>Courses</dt><dd>Twenty themed tracks from gentle to brutal.</dd>
         <dt>Practice</dt><dd>C places a checkpoint, X removes the last. Gates add one automatically.</dd>
         <dt>Easy mode</dt><dd>Crash and you respawn a moment earlier instead of back at the start. Switch it on from the menu or the course list.</dd>
         <dt>AI autoplay</dt><dd>On by default: the game plays for you, looking ahead to find a safe path (shown as green dots). Press A, or use the pause menu, to take back control; the game remembers your choice. Runs the AI plays don’t count toward your scores or the leaderboard.</dd>
@@ -252,7 +254,7 @@ h2{margin:0 0 4px;font-size:30px;font-weight:700}
     <div class="panel stagger" style="max-width:360px">
       <h2>Paused</h2>
       <p class="sub" id="pauseInfo"></p>
-      <div class="speedBox" hidden><span>Easy speed</span><button class="btn small spd" data-spd="1">100%</button><button class="btn small spd" data-spd="0.7">70%</button><button class="btn small spd" data-spd="0.4">40%</button></div>
+      <div class="speedBox"><span>Speed</span><button class="btn small spd slow" data-spd="0.4">40%</button><button class="btn small spd slow" data-spd="0.7">70%</button><button class="btn small spd" data-spd="1">×1</button><button class="btn small spd" data-spd="2">×2</button><button class="btn small spd" data-spd="4">×4</button></div>
       <div class="actions stagger" style="width:100%">
         <button class="btn primary" id="resumeBtn">Resume</button>
         <button class="btn aiToggle" aria-pressed="false">AI autoplay: off</button>
@@ -375,7 +377,15 @@ const TH=[
   {n:'Neon city',h:252,h2:316,sky:[[246,60,5],[262,60,13],[302,60,25]],far:'city',mid:'city',cp:'tower',amb:'rain',tex:'glass',deco:['lamp','sign','antenna']},
   {n:'Storm garden',h:132,h2:74,sky:[[172,60,4],[142,50,10],[92,60,19]],far:'vines',mid:'vines',cp:'coil',amb:'fireflies',tex:'vine',deco:['bulb','vine','grass']},
   {n:'Broken hour',h:350,h2:4,sky:[[350,60,3],[352,70,11],[10,80,22]],far:'shards',mid:'spires',cp:'clock',amb:'embers',tex:'crack',deco:['chain','shard','torch']},
-  {n:'Singularity',h:270,h2:28,sky:[[260,70,2],[275,60,7],[286,60,13]],far:'stars',mid:'rings',cp:'hole',amb:'streaks',tex:'void',deco:['orbit','ring','shard']}
+  {n:'Singularity',h:270,h2:28,sky:[[260,70,2],[275,60,7],[286,60,13]],far:'stars',mid:'rings',cp:'hole',amb:'streaks',tex:'void',deco:['orbit','ring','shard']},
+  {n:'Ember dunes',h:22,h2:44,sky:[[14,60,4],[20,70,12],[36,90,30]],far:'hills',mid:'spires',cp:'sun',amb:'embers',tex:'stripe',deco:['torch','shard','beacon']},
+  {n:'Tide temple',h:188,h2:168,sky:[[200,70,4],[190,60,11],[174,60,24]],far:'tiles',mid:'pillars',cp:'duo',amb:'spores',tex:'checker',deco:['ring','crystal','lamp']},
+  {n:'Moss ruins',h:112,h2:62,sky:[[130,40,3],[112,40,9],[70,50,20]],far:'vines',mid:'pillars',cp:'shroom',amb:'fireflies',tex:'rock',deco:['vine','grass','torch']},
+  {n:'Solar forge',h:8,h2:52,sky:[[4,60,4],[10,70,12],[44,95,34]],far:'gears',mid:'pipes',cp:'sun',amb:'sparks',tex:'stripe',deco:['gear','torch','chain']},
+  {n:'Glass reef',h:184,h2:300,sky:[[196,70,5],[186,60,13],[300,50,26]],far:'crystals',mid:'cave',cp:'gem',amb:'spores',tex:'glass',deco:['crystal','bulb','ring']},
+  {n:'Thunder peak',h:234,h2:58,sky:[[236,50,4],[228,40,11],[210,40,22]],far:'mountains',mid:'spires',cp:'coil',amb:'rain',tex:'ice',deco:['antenna','beacon','icicle']},
+  {n:'Obsidian spire',h:300,h2:12,sky:[[290,50,2],[300,50,7],[340,70,16]],far:'shards',mid:'spires',cp:'clock',amb:'embers',tex:'crack',deco:['shard','chain','torch']},
+  {n:'Zero point',h:226,h2:190,sky:[[230,80,2],[222,70,6],[196,70,14]],far:'stars',mid:'rings',cp:'hole',amb:'streaks',tex:'void',deco:['orbit','ring','beam']}
 ];
 for(const t of TH){
   t.edge=hsl(t.h2,100,74);t.edgeA=hsl(t.h2,100,70,.5);t.edge0=hsl(t.h2,100,70,0);
@@ -403,12 +413,20 @@ const LEVELS=[
   {name:'Night relay',th:8,d:.65,bpm:132,sec:[['cube',8,{k:1.15}],['hopper',9],['blink',10],['dart',10,{k:1.3}],['mech',9,{inv:1}],['cube',6]]},
   {name:'Voltage garden',th:9,d:.75,bpm:134,sec:[['mech',8,{k:1.18}],['swing',10],['roller',9,{mirror:true}],['glider',9],['cube',9,{inv:1,mirror:false}],['dart',8,{k:1.3}]]},
   {name:'Shatterline',th:10,d:.86,bpm:138,sec:[['cube',9,{k:1.2}],['dart',11],['blink',10,{mirror:true}],['hopper',9],['swing',9,{mirror:false}],['mech',8,{inv:1}],['cube',8,{k:1.35}]]},
-  {name:'Event horizon',th:11,d:1,bpm:144,sec:[['cube',8,{k:1.25}],['glider',8],['dart',9,{mirror:true}],['roller',8],['hopper',8,{mirror:false}],['blink',9],['swing',9,{k:1.35}],['mech',8,{inv:1}],['cube',9,{mirror:true}]]}
+  {name:'Event horizon',th:11,d:1,bpm:144,sec:[['cube',8,{k:1.25}],['glider',8],['dart',9,{mirror:true}],['roller',8],['hopper',8,{mirror:false}],['blink',9],['swing',9,{k:1.35}],['mech',8,{inv:1}],['cube',9,{mirror:true}]]},
+  {name:'Cinder run',th:12,d:1.04,bpm:146,sec:[['cube',10,{k:1.25}],['glider',9],['dart',9,{mirror:true}],['swing',9,{k:1.38}],['blink',9],['hopper',10,{mirror:false}],['mech',9,{k:1.3}],['roller',10],['blink',9,{mirror:true}],['cube',8,{mirror:false,k:1.42}]]},
+  {name:'Undertow',th:13,d:1.09,bpm:148,sec:[['cube',10,{k:1.275}],['blink',10],['roller',9,{mirror:true}],['hopper',10,{k:1.41}],['dart',9],['glider',10,{mirror:false}],['mech',10,{k:1.325}],['swing',10],['mech',9,{mirror:true}],['cube',8,{mirror:false,k:1.45}]]},
+  {name:'Overgrowth',th:14,d:1.14,bpm:150,sec:[['cube',9,{k:1.3}],['roller',10],['blink',10,{mirror:true}],['swing',9,{k:1.44}],['dart',10],['glider',10,{mirror:false}],['mech',10,{k:1.35}],['hopper',10],['dart',10,{mirror:true}],['hopper',10,{k:1.44}],['cube',8,{mirror:false,k:1.48}]]},
+  {name:'Meltdown',th:15,d:1.19,bpm:152,sec:[['cube',10,{k:1.325}],['swing',10],['blink',9,{mirror:true}],['glider',10,{k:1.47}],['mech',9],['roller',9,{mirror:false}],['dart',10,{k:1.375}],['hopper',10],['roller',10,{mirror:true}],['hopper',10,{k:1.47}],['cube',8,{mirror:false,k:1.51}]]},
+  {name:'Refraction',th:16,d:1.24,bpm:154,sec:[['cube',10,{k:1.35}],['roller',10],['dart',10,{mirror:true}],['swing',12,{k:1.5}],['hopper',12],['mech',11,{mirror:false,inv:1}],['blink',12,{k:1.4}],['glider',11],['dart',11,{mirror:true}],['blink',10,{k:1.5}],['mech',11],['cube',8,{mirror:false,k:1.54}]]},
+  {name:'Thunderhead',th:17,d:1.29,bpm:156,sec:[['cube',10,{k:1.375}],['roller',11],['hopper',12,{mirror:true}],['blink',12,{k:1.53}],['swing',12],['mech',11,{mirror:false,inv:1}],['glider',11,{k:1.425}],['dart',10],['mech',11,{mirror:true}],['hopper',12,{k:1.53}],['blink',11],['cube',8,{mirror:false,k:1.52}]]},
+  {name:'Blackglass',th:18,d:1.34,bpm:158,sec:[['cube',11,{k:1.4}],['glider',10],['roller',10,{mirror:true}],['dart',10,{k:1.56}],['hopper',11],['mech',12,{mirror:false,inv:1}],['blink',12,{k:1.45}],['swing',10],['roller',12,{mirror:true}],['blink',10,{k:1.56}],['dart',10],['glider',10,{mirror:false}]]},
+  {name:'Final frequency',th:19,d:1.39,bpm:160,sec:[['cube',12,{k:1.425}],['swing',11],['glider',12,{mirror:true}],['blink',12,{k:1.59}],['dart',10],['hopper',12,{mirror:false}],['mech',10,{k:1.475}],['roller',11],['cube',12,{mirror:true}],['dart',10,{k:1.59}],['roller',12],['hopper',12,{mirror:false}]]}
 ];
 
 /* ================= course builder ================= */
 class Builder{
-  constructor(seed,d,k,th){this.r=rng(seed);this.d=d;this.k=k;this.th=th;this.x=14;this.objs=[];this.decos=[];this.portals=[];
+  constructor(seed,d,k,th){this.r=rng(seed);this.d=d;this.g=Math.min(d,1.18);this.k=k;this.th=th;this.x=14;this.objs=[];this.decos=[];this.portals=[];
     this.segs=[{x0:-1e9,x1:Infinity,ceil:null}];this.mode='cube';this.ceil=null;this.inv=false;this.mirror=false;this.last=-1;this.tc=null;this.id=0;this.decoX=-12;}
   rnd(){return this.r();}
   ri(a,b){return a+Math.floor(this.r()*(b-a+1));}
@@ -437,7 +455,7 @@ class Builder{
 function tunnel(b,gap,shift,w,spacing,n){
   const C=b.ceil;let c=b.tc??2.6;
   for(let i=0;i<n;i++){
-    c=clamp(c+(b.rnd()*2-1)*shift,gap/2+0.6,C-gap/2-0.6);
+    c=clamp(c+(b.rnd()*2-1)*shift*(b.d>1&&i===0?.4:1),gap/2+0.6,C-gap/2-0.6);if(b.d>1&&i===0)b.go(1.5);
     const lo=c-gap/2,hi=c+gap/2;
     b.block(b.x,0,w,lo);b.block(b.x,hi,w,C-hi);
     b.x+=w;b.go(spacing);
@@ -469,32 +487,32 @@ const PAT={
     {m:0.4,f:b=>{const x=b.x;b.block(x,0,2,1.2);b.rowAt(x+2,3);b.block(x+5,0,2,1.2);b.x=x+7;b.go(5);}}
   ],
   glider:[
-    {m:0,f:b=>tunnel(b,lerp(5,3.4,b.d),lerp(1.6,2.3,b.d),1.5,lerp(6.5,5.5,b.d),b.ri(3,5))},
+    {m:0,f:b=>tunnel(b,lerp(5,3.4,b.g),lerp(1.6,2.3,b.g),1.5,lerp(6.5,5.5,b.g),b.ri(3,5))},
     {m:0.1,f:b=>channel(b,b.ri(6,9),4)},
     {m:0.25,f:b=>sawField(b)},
     {m:0.4,f:b=>{const x=b.x,up=b.rnd()<0.5;b.block(x,up?0:4.5,3,4.5);b.x=x+3;b.go(4.5);b.block(b.x,up?4.5:0,3,4.5);b.x+=3;b.go(5);b.tc=up?2.4:6.6;}}
   ],
   hopper:[
-    {m:0,f:b=>tunnel(b,lerp(4.6,3.3,b.d),lerp(1.6,2.4,b.d),1.5,lerp(5,4,b.d),b.ri(3,5))},
+    {m:0,f:b=>tunnel(b,lerp(4.6,3.3,b.g),lerp(1.6,2.4,b.g),1.5,lerp(5,4,b.g),b.ri(3,5))},
     {m:0.15,f:b=>channel(b,b.ri(5,8),4)},
     {m:0.3,f:b=>sawField(b)}
   ],
   dart:[
-    {m:0,f:b=>tunnel(b,lerp(3.8,2.4,b.d),lerp(1.5,2.4,b.d),1,lerp(4,3,b.d),b.ri(3,5))},
+    {m:0,f:b=>tunnel(b,lerp(3.8,2.4,b.g),lerp(1.5,2.4,b.g),1,lerp(4,3,b.g),b.ri(3,5))},
     {m:0.2,f:b=>channel(b,b.ri(5,8),3.5)}
   ],
   swing:[
-    {m:0,f:b=>tunnel(b,lerp(5.2,3.8,b.d),lerp(1.4,2,b.d),1.5,lerp(6.5,5.5,b.d),b.ri(3,5))},
+    {m:0,f:b=>tunnel(b,lerp(5.2,3.8,b.g),lerp(1.4,2,b.g),1.5,lerp(6.5,5.5,b.g),b.ri(3,5))},
     {m:0.15,f:b=>channel(b,b.ri(5,8),4)},
     {m:0.3,f:b=>sawField(b)}
   ],
   roller:[
-    {m:0,f:b=>{b.go(lerp(7,5.6,b.d));strip(b,b.ri(2,2+Math.round(b.d*4)),b.rnd()<0.5);}},
-    {m:0.3,f:b=>{b.go(lerp(7,5.6,b.d));const L=b.ri(2,3+Math.round(b.d*2));strip(b,L,false);b.go(lerp(6.8,5.6,b.d));strip(b,L,true);}}
+    {m:0,f:b=>{b.go(lerp(7,5.6,b.g));strip(b,b.ri(2,2+Math.round(b.d*4)),b.rnd()<0.5);}},
+    {m:0.3,f:b=>{b.go(lerp(7,5.6,b.g));const L=b.ri(2,3+Math.round(b.d*2));strip(b,L,false);b.go(lerp(6.8,5.6,b.g));strip(b,L,true);}}
   ],
   blink:[
-    {m:0,f:b=>{b.go(lerp(4.5,3.2,b.d));strip(b,b.ri(2,4),b.rnd()<0.5);}},
-    {m:0.2,f:b=>{let top=b.rnd()<0.5;for(let i=0;i<3;i++){b.go(lerp(4,2.8,b.d));strip(b,b.ri(2,3),top);top=!top;}}},
+    {m:0,f:b=>{b.go(lerp(4.5,3.2,b.g));strip(b,b.ri(2,4),b.rnd()<0.5);}},
+    {m:0.2,f:b=>{let top=b.rnd()<0.5;for(let i=0;i<3;i++){b.go(lerp(4,2.8,b.g));strip(b,b.ri(2,3),top);top=!top;}}},
     {m:0.35,f:b=>{b.go(4);const x=b.x;b.block(x,2.6,6,0.8);b.rowAt(x,3,b.ceil-1,true);b.rowAt(x+3,3,0);b.x=x+6;}}
   ]
 };
@@ -510,10 +528,10 @@ function boundary(b,mode,opt){
     const C=b.ceil,g=M==='swing'?3.9:3.5,c=clamp(b.tc??C/2,g/2+0.5,C-g/2-0.5),w=sets.length*1.4+0.4;
     b.block(b.x,0,w,c-g/2);b.block(b.x,c+g/2,w,C-c-g/2);y=c-1.6;b.x+=0.3;
   }else if(M==='roller'||M==='blink'){
-    b.go(M==='blink'?lerp(4.5,3.2,b.d):lerp(7,5.6,b.d));b.rowAt(b.x,2,b.ceil-1,true);b.x+=1.2;
+    b.go(M==='blink'?lerp(4.5,3.2,b.g):lerp(7,5.6,b.g));b.rowAt(b.x,2,b.ceil-1,true);b.x+=1.2;
   }
   for(const s of sets)b.portal(s,y);
-  b.go(b.mode==='cube'||b.mode==='mech'?7:5);
+  b.go(b.mode==='cube'||b.mode==='mech'?7:(b.d>1?7.5:5));
 }
 function invStart(b){b.portal({grav:-1,ceil:6},0);b.go(6);b.inv=true;}
 function invEnd(b){b.inv=false;b.portal({grav:1,ceil:null},6-3.2);b.go(6.5);}
@@ -529,9 +547,10 @@ function addSection(b,mode,n,opt){
   const pool=PAT[mode].filter(p=>p.m<=b.d+1e-9);
   for(let j=0;j<n;j++){
     let pi=Math.floor(b.rnd()*pool.length);
+    if(b.d>1){let tot=0;const w=pool.map(p=>{const v=1+(b.d-1)*14*p.m;tot+=v;return v;});let r=b.rnd()*tot;pi=0;while(pi<w.length-1&&(r-=w[pi])>0)pi++;}
     if(pi===b.last&&pool.length>1)pi=(pi+1+Math.floor(b.rnd()*(pool.length-1)))%pool.length;
     b.last=pi;const i0=b.objs.length;pool[pi].f(b);
-    if(b.d>=0.1&&b.rnd()<0.42)flyIn(b,i0);
+    if(b.d>=0.1&&!(b.d>1&&j===0)&&b.rnd()<(b.d>1?Math.min(.75,.42+(b.d-1)*.9):.42))flyIn(b,i0);
   }
 }
 function segAt(segs,x){for(let i=segs.length-1;i>=0;i--)if(x>=segs[i].x0)return segs[i];return segs[0];}
@@ -567,7 +586,7 @@ const STY={
   jazz:{bpm:168,scale:'dorian',kit:'swing',bass:'walk',comp:'jazzpiano',arp:null,lead:'vibes',pad:false,form:FORM_A,loop:3,cb:1,dens:.45,root:41},
   latin:{bpm:124,scale:'harm',kit:'latin',bass:'tumbao',comp:'montuno',arp:'marimba',lead:'marimba',pad:false,form:FORM_A,loop:3,cb:1,dens:.5,root:40}
 };
-const LEVEL_STYLE=['folk','pop','latin','taiko','folk','orchestral','latin','jazz','pop','taiko','jazz','orchestral'];
+const LEVEL_STYLE=['folk','pop','latin','taiko','folk','orchestral','latin','jazz','pop','taiko','jazz','orchestral','latin','taiko','folk','orchestral','jazz','pop','taiko','orchestral'];
 const RUN_STYLES=['pop','orchestral','taiko','jazz','latin','folk'];
 const STYLE_NAME={acoustic:'Acoustic guitar',folk:'Folk',pop:'Piano pop',orchestral:'Orchestral',taiko:'Taiko & koto',jazz:'Jazz',latin:'Latin marimba'};
 function makeMotif(r,dens,style){
@@ -1189,7 +1208,7 @@ function updateVisual(dt){
       game.trail.push({x:p.x+.5,y:p.y+.5});if(game.trail.length>26)game.trail.shift();
       if(M==='cube'){
         if(p.grounded){const tgt=Math.round(p.rot/(Math.PI/2))*(Math.PI/2);p.rot+=(tgt-p.rot)*Math.min(1,dt*22);}
-        else p.rot+=6.7*dt*p.grav*(game.easy?(save.speed||1):1);
+        else p.rot+=6.7*dt*p.grav*Math.min(1,gameSpeed());
       }else if(M==='roller')p.rot+=S*dt*2*p.grav;
       const ta=M==='dart'?Math.atan2(p.vy,S):(M==='glider'?Math.atan2(p.vy,S)*.9:(M==='swing'?Math.atan2(p.vy,S)*.5:0));
       p.ang+=(ta-p.ang)*Math.min(1,dt*(M==='dart'?40:12));
@@ -1555,9 +1574,13 @@ function draw(){
   if(game.flash>0){cx.globalAlpha=clamp(game.flash,0,1)*.6;cx.fillStyle=game.flashC;cx.fillRect(0,0,W,H);cx.globalAlpha=1;}
   if(game.state==='play'||game.state==='pause')drawHUD(U);
 }
-function drawPlayer(U,X,Y,t){
-  const p=game.p,M=p.mode,c=MODES[M].c;
-  if((M==='glider'||M==='dart'||M==='swing')&&game.trail.length>1){
+const CANVAS_FILTER=typeof CanvasRenderingContext2D!=='undefined'&&'filter' in CanvasRenderingContext2D.prototype;
+function dimHex(h,k){const n=parseInt(h.slice(1),16);return '#'+[n>>16&255,n>>8&255,n&255].map(v=>Math.round(v*k).toString(16).padStart(2,'0')).join('');}
+function gameSpeed(){const v=save.speed||1;return v>1?v:(game.easy?v:1);}
+function drawPlayer(U,X,Y,t){cx.save();if(CANVAS_FILTER)cx.filter='brightness(.5)';drawPlayer0(U,X,Y,t);cx.restore();}
+function drawPlayer0(U,X,Y,t){
+  const p=game.p,M=p.mode,c=CANVAS_FILTER?MODES[M].c:dimHex(MODES[M].c,.5);
+  if(false){
     cx.strokeStyle=c;cx.lineCap='round';const n=game.trail.length,wd=M==='dart'?.26:.2;
     for(let k=1;k<n;k++){const a=game.trail[k-1],b=game.trail[k];cx.globalAlpha=k/n*.7;cx.lineWidth=U*wd*(M==='dart'?1:k/n);cx.beginPath();cx.moveTo(X(a.x),Y(a.y));cx.lineTo(X(b.x),Y(b.y));cx.stroke();}
     if(M==='dart'){cx.strokeStyle='#fff';cx.globalAlpha=.8;cx.lineWidth=U*.07;cx.beginPath();for(let k=Math.max(0,n-14);k<n;k++)cx.lineTo(X(game.trail[k].x),Y(game.trail[k].y));cx.stroke();}
@@ -1581,7 +1604,7 @@ function drawHUD(U){
     glow(bx+bw*pct,by+5,16,c,.7);
     cx.fillStyle='#fff';cx.font=font(700,15);cx.textAlign='left';cx.fillText(Math.floor(clamp(p.x/game.finish,0,1)*100)+'%',bx+bw+12,by+10);
     cx.textAlign='center';cx.font=font(600,14);cx.fillStyle='rgba(255,255,255,.85)';
-    cx.fillText(game.practice?`Practice, ${game.cps.length} checkpoint${game.cps.length===1?'':'s'}`:game.easy?`Easy mode, ${game.respawns} respawn${game.respawns===1?'':'s'}${(save.speed||1)<1?', '+Math.round(save.speed*100)+'% speed':''}`:`Attempt ${game.attempt}`,W/2,by+34);
+    cx.fillText(game.practice?`Practice, ${game.cps.length} checkpoint${game.cps.length===1?'':'s'}`:(game.easy?`Easy mode, ${game.respawns} respawn${game.respawns===1?'':'s'}`:`Attempt ${game.attempt}`)+(gameSpeed()>1?`, ×${gameSpeed()} speed`:gameSpeed()<1?`, ${Math.round(gameSpeed()*100)}% speed`:''),W/2,by+34);
   }else{
     const dist=Math.max(0,Math.floor(p.x)),best=game.kind==='endless'?save.endless:(save.daily[String(game.seed)]||0);
     cx.fillStyle='#fff';cx.font=font(700,28);cx.fillText(dist+' m',W/2,40);
@@ -1641,7 +1664,7 @@ function renderCourses(){
   LEVELS.forEach((L,i)=>{
     const s=save.levels[i]||{best:0,pbest:0,done:false},th=TH[L.th];
     const forms=[...new Set(L.sec.map(x=>x[0]))];
-    const pips=Math.max(1,Math.round(L.d*9)+1);
+    const pips=Math.max(1,Math.min(10,Math.round(L.d/1.39*9)+1));
     const row=document.createElement('div');row.className='course';
     const sk=th.sky;
     row.innerHTML=`<span class="swatch" style="background:linear-gradient(${hsl(sk[0][0],sk[0][1],sk[0][2]+6)},${hsl(sk[1][0],sk[1][1],sk[1][2]+8)},${hsl(sk[2][0],sk[2][1],sk[2][2]+6)});--sw-edge:${th.edge};--sw-glow:${hsl(th.h2,100,60,.45)}"><b>${i+1}</b></span>
@@ -1749,7 +1772,8 @@ const syncEasy=()=>easyBtns.forEach(b=>{b.textContent='Easy mode: '+(save.easy?'
 easyBtns.forEach(b=>b.addEventListener('click',()=>{save.easy=!save.easy;persist();syncEasy();syncSpd();}));
 syncEasy();
 const spdBtns=document.querySelectorAll('.spd'),spdBoxes=document.querySelectorAll('.speedBox');
-const syncSpd=()=>{const v=save.speed||1;spdBtns.forEach(b=>{const on=+b.dataset.spd===v;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on?'true':'false');});spdBoxes.forEach(x=>{x.hidden=x.closest('#s-pause')?!game.easy:!save.easy;});};
+const syncSpd=()=>{spdBoxes.forEach(x=>{const easy=x.closest('#s-pause')?!!game.easy:!!save.easy,v=save.speed||1,eff=v<1&&!easy?1:v;
+  x.querySelectorAll('.spd').forEach(b=>{const sv=+b.dataset.spd;if(sv<1)b.hidden=!easy;const on=sv===eff;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on?'true':'false');});});};
 spdBtns.forEach(b=>b.addEventListener('click',()=>{save.speed=+b.dataset.spd;persist();syncSpd();}));
 syncSpd();
 
@@ -2003,6 +2027,7 @@ const MAXI=1536,MAXB=6000,IF=28;
 const BOXM=0,PYR=1,SAW=2,SPH=3,TOR=4,CYL=5,ARROW=6,DART=7,DOME=8,GEAR=9,CRYS=10,TRAP=11,CYLV=12,NM=13;
 let dev=null,ctxg=null,fmt='',cvg=null,meshes=[],instBuf,bbBuf,uBuf,cBuf,pbufs=[],ltBuf,pShadow,bgShadow,shTex,shV,cmpSamp,pRays,CAST=1;
 const SM=2048,LMAX=32,ltData=new Float32Array(20+LMAX*8);let LC=[];
+const PLAYER_BRI=.5;let BRI=1;
 function light(x,y,z,r,c,I){if(I>.02)LC.push([x,y,z,r,c[0],c[1],c[2],I]);}
 const instData=new Float32Array(NM*MAXI*IF),bbData=new Float32Array(MAXB*16),uData=new Float32Array(64),cData=new Float32Array(12);
 const ic=new Int32Array(NM);let bbN=0;
@@ -2445,13 +2470,13 @@ function put(mi,x,y,z,sx,sy,sz,rz,ry,body,edge,emis,edgeK,pat,patK,rx){
   a[o+4]=(cy*A01+sy_*A21)*sy;a[o+5]=A11*sy;a[o+6]=(-sy_*A01+cy*A21)*sy;a[o+7]=0;
   a[o+8]=(sy_*A22)*sz;a[o+9]=A12*sz;a[o+10]=(cy*A22)*sz;a[o+11]=0;
   a[o+12]=x;a[o+13]=y;a[o+14]=z;a[o+15]=1;
-  a[o+16]=body[0];a[o+17]=body[1];a[o+18]=body[2];a[o+19]=CAST;
-  a[o+20]=edge[0];a[o+21]=edge[1];a[o+22]=edge[2];a[o+23]=1;
-  a[o+24]=emis;a[o+25]=pat||0;a[o+26]=edgeK;a[o+27]=patK||0;
+  a[o+16]=body[0]*BRI;a[o+17]=body[1]*BRI;a[o+18]=body[2]*BRI;a[o+19]=CAST;
+  a[o+20]=edge[0]*BRI;a[o+21]=edge[1]*BRI;a[o+22]=edge[2]*BRI;a[o+23]=1;
+  a[o+24]=emis*BRI;a[o+25]=pat||0;a[o+26]=edgeK;a[o+27]=patK||0;
 }
 function bb(k,x,y,z,size,c,al,rot,x1,y1,z1,e,h){if(bbN>=MAXB||al<=0.002)return;const o=bbN*16,d=bbData;bbN++;
   d[o]=x;d[o+1]=y;d[o+2]=z;d[o+3]=size;d[o+4]=x1||0;d[o+5]=y1||0;d[o+6]=z1||0;d[o+7]=0;
-  d[o+8]=c[0];d[o+9]=c[1];d[o+10]=c[2];d[o+11]=al;d[o+12]=k;d[o+13]=rot||0;d[o+14]=e||0.15;d[o+15]=h||0;}
+  d[o+8]=c[0]*BRI;d[o+9]=c[1]*BRI;d[o+10]=c[2]*BRI;d[o+11]=al;d[o+12]=k;d[o+13]=rot||0;d[o+14]=e||0.15;d[o+15]=h||0;}
 const line=(x0,y0,z0,x1,y1,z1,w,c,al)=>bb(3,x0,y0,z0,w,c,al,0,x1,y1,z1);
 
 /* ---------- theme palette & scenery ---------- */
@@ -2704,16 +2729,17 @@ GPU.frame=function(){
     // practice checkpoints
     if(game.practice)for(const c of game.cps){if(c.s.x<xs||c.s.x>xe)continue;put(CRYS,c.s.x+.5,c.s.y+.2,0,.35,.4,.35,0,t*2,[.3,.9,.6],[.5,1,.75],.8,1.2);bb(4,c.s.x+.5,c.s.y+.5,.3,.9,[.4,1,.7],.4);}
     // trail
-    const M=p.mode,pc=col(MODES[M].c),tr=game.trail;
-    if((M==='glider'||M==='dart'||M==='swing')&&tr.length>1&&!p.dead){const n=tr.length;
+    const M=p.mode,pc=col(MODES[M].c),tr=game.trail;BRI=PLAYER_BRI;
+    if(false){const n=tr.length;
       for(let k=1;k<n;k++){const a=tr[k-1],b=tr[k],f=k/n;line(a.x,a.y,0,b.x,b.y,0,(M==='dart'?.16:.14)*(M==='dart'?1:f)+.02,pc,f*1.2);
         if(M==='dart'&&k>n-14)line(a.x,a.y,.05,b.x,b.y,.05,.05,[1,1,1],1.2);}}
     // player
+    BRI=1;
     if(!p.dead&&AI.on){const n=AI.trace.length;for(let k=0;k<n;k+=2)bb(0,AI.trace[k],AI.trace[k+1],.3,.12,[.45,1,.7],.9*(1-k/n));}
-    if(!p.dead)light(p.x+.5,p.y+.5,1.1,6.5,pc,1.5+(input.held?.5:0));else if(game.deadT>0)light(p.x+.5,p.y+.5,1,8,pc,4*clamp(game.deadT/.75,0,1));
+    if(!p.dead)light(p.x+.5,p.y+.5,1.1,6.5,pc,(1.5+(input.held?.5:0))*PLAYER_BRI);else if(game.deadT>0)light(p.x+.5,p.y+.5,1,8,pc,4*clamp(game.deadT/.75,0,1));
     if(game.winT>0)light(p.x+.5,p.y+1,1.5,10,[1,1,1],2*clamp(game.winT,0,1));
-    if(!p.dead){const sq=input.buf>0?1.08:1;form(M,p.x+.5,p.y+.5,0,sq,pc,{rot:p.rot,ang:p.ang,vy:p.vy,t,grav:p.grav,grounded:p.grounded});
-      bb(4,p.x+.5,p.y+.5,.6,1.8,pc,.38+(input.held?.22:0));}
+    BRI=PLAYER_BRI;if(!p.dead){const sq=input.buf>0?1.08:1;form(M,p.x+.5,p.y+.5,0,sq,pc,{rot:p.rot,ang:p.ang,vy:p.vy,t,grav:p.grav,grounded:p.grounded});
+      bb(4,p.x+.5,p.y+.5,.6,1.8,pc,.38+(input.held?.22:0));}BRI=1;
   }
   // particles
   for(const q of game.parts){const f=clamp(q.life/q.max,0,1),c=col(q.c);
@@ -2772,7 +2798,7 @@ $('#gfxBtn').addEventListener('click',()=>{save.flat=GPU.on;persist();GPU.setOn(
 
 
 /* ================= AI autopilot ================= */
-const AI={on:save.ai!==false,plan:[],sub:0,STEP:8,HOR:48,BUDGET:600,MS:3,BEAM:20,BEAM_MS:14,trace:[],ok:true};
+const AI={on:save.ai!==false,plan:[],sub:0,STEP:8,HOR:64,BUDGET:600,MS:3,BEAM:20,BEAM_MS:14,trace:[],ok:true};
 function aiSet(h){
   if(h){if(!input.held){input.buf=0.12;if(!SIM){const p=game.p;if(p&&!p.dead)FX.ring(p.x+.5,p.y+.5,'#7ef2b0',.45,.85,.16);}}input.held=true;}
   else input.held=false;
@@ -2880,7 +2906,7 @@ function frame(now){
   const dt=Math.min(0.05,Math.max(0,(now-last)/1000));last=now;
   if(game.state==='play'){
     if(game.intro>0){game.intro-=dt;acc=0;}
-    else{acc+=dt*(game.easy?(save.speed||1):1);let n=0;while(acc>=FIX&&n<20&&game.state==='play'){if(AI.on&&game.p&&!game.p.dead&&game.winT<=0){aiTick();game.aiUsed=true;}tick(FIX);acc-=FIX;n++;}}
+    else{const gs=gameSpeed();acc+=dt*gs;let n=0;const nMax=20*Math.max(1,gs);while(acc>=FIX&&n<nMax&&game.state==='play'){if(AI.on&&game.p&&!game.p.dead&&game.winT<=0){aiTick();game.aiUsed=true;}tick(FIX);acc-=FIX;n++;}}
   }else acc=0;
   updateVisual(dt);draw();requestAnimationFrame(frame);
 }
