@@ -199,7 +199,7 @@ h2{margin:0 0 4px;font-size:30px;font-weight:700}
         <button class="btn" data-go="daily">Daily run</button>
         <button class="btn" data-go="board">Leaderboard</button>
         <button class="btn" data-go="how">How to play</button>
-        <div class="row"><button class="btn small easyToggle" aria-pressed="false">Easy mode: off</button><button class="btn small aiToggle" aria-pressed="false">AI autoplay: off</button><button class="btn small" id="muteBtn">Sound: on</button><button class="btn small" id="gfxBtn" hidden>3D graphics: on</button></div>
+        <div class="row"><button class="btn small easyToggle" aria-pressed="false">Easy mode: off</button><button class="btn small aiToggle" aria-pressed="false">AI autoplay: off</button><button class="btn small" id="muteBtn">Sound: on</button><button class="btn small fsToggle" aria-pressed="false">Full screen: off</button><button class="btn small" id="gfxBtn" hidden>3D graphics: on</button></div>
       </div>
     </div>
   </section>
@@ -244,7 +244,7 @@ h2{margin:0 0 4px;font-size:30px;font-weight:700}
         <dt>Endless</dt><dd>A fresh course every run that keeps speeding up.</dd>
         <dt>Daily run</dt><dd>An endless course that’s the same for everyone today.</dd>
       </dl>
-      <p>Esc or P pauses. R restarts.</p>
+      <p>Esc or P pauses. R restarts. F switches full screen.</p>
       <p>The 3D graphics use WebGPU. Browsers without it show the flat version of the game, and you can switch to flat graphics from the menu on slower devices.</p>
       <h3>Account</h3>
       <p>Sign in with Google, or with an email and password. Pick a player name once and your best results are saved to it and shown on the leaderboard. Your email is never shown to other players.</p>
@@ -259,6 +259,7 @@ h2{margin:0 0 4px;font-size:30px;font-weight:700}
       <div class="actions stagger" style="width:100%">
         <button class="btn primary" id="resumeBtn">Resume</button>
         <button class="btn aiToggle" aria-pressed="false">AI autoplay: off</button>
+        <button class="btn fsToggle" aria-pressed="false">Full screen: off</button>
         <button class="btn" id="restartBtn">Restart</button>
         <button class="btn" id="leaveBtn">Leave</button>
       </div>
@@ -1882,6 +1883,7 @@ function press(){
 function release(){if(AI.on)return;input.held=false;}
 const JUMP=new Set(['Space','ArrowUp','KeyW']);
 window.addEventListener('keydown',e=>{
+  if(e.code==='KeyF'&&!e.repeat&&!(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))){toggleFS();return;}
   if(game.state==='play'){
     if(JUMP.has(e.code)){e.preventDefault();if(!e.repeat)press();return;}
     if(e.code==='Escape'||e.code==='KeyP'){pauseGame();return;}
@@ -1921,6 +1923,23 @@ $('#leaveBtn').addEventListener('click',()=>{if(game.kind==='level')toLevels();e
 $('#cpAdd').addEventListener('click',addCheckpoint);
 $('#cpDel').addEventListener('click',removeCheckpoint);
 const muteBtn=$('#muteBtn');
+/* ---------- full screen ---------- */
+const fsEl=document.documentElement;
+const fsCan=!!(fsEl.requestFullscreen||fsEl.webkitRequestFullscreen),fsAllowed=()=>document.fullscreenEnabled!==false||!!document.webkitFullscreenEnabled;
+const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+let fsMsgT=0;
+function syncFS(){document.querySelectorAll('.fsToggle').forEach(b=>{b.hidden=!fsCan;if(Date.now()<fsMsgT)return;b.textContent='Full screen: '+(fsOn()?'on':'off');b.setAttribute('aria-pressed',fsOn()?'true':'false');b.classList.toggle('active',fsOn());});}
+async function toggleFS(){
+  try{
+    if(fsOn()){await (document.exitFullscreen?document.exitFullscreen():document.webkitExitFullscreen());}
+    else{if(!fsAllowed())throw new Error('blocked');const r=fsEl.requestFullscreen?fsEl.requestFullscreen({navigationUI:'hide'}):fsEl.webkitRequestFullscreen();if(r&&r.then)await r;
+      try{if(screen.orientation&&screen.orientation.lock&&matchMedia('(pointer:coarse)').matches)await screen.orientation.lock('landscape');}catch(e){}}
+  }catch(e){fsMsgT=Date.now()+2600;document.querySelectorAll('.fsToggle').forEach(b=>b.textContent='Full screen is blocked here. Open the page in its own tab.');setTimeout(syncFS,2700);}
+  syncFS();
+}
+document.querySelectorAll('.fsToggle').forEach(b=>b.addEventListener('click',toggleFS));
+document.addEventListener('fullscreenchange',syncFS);document.addEventListener('webkitfullscreenchange',syncFS);
+syncFS();
 const syncMute=()=>muteBtn.textContent='Sound: '+(save.muted?'off':'on');
 muteBtn.addEventListener('click',()=>{AU.setMuted(!save.muted);syncMute();});
 syncMute();
