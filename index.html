@@ -1596,8 +1596,39 @@ function drawPlayer0(U,X,Y,t){
   drawForm(M,U,c,{rot:p.rot,ang:p.ang,vy:p.vy,t,held:input.held,grav:p.grav,grounded:p.grounded});
   cx.restore();
 }
+/* course label drawn as extruded 3D lettering in the top-right corner */
+function text3D(str,x,y,size,face,side,depth){
+  const font=`800 ${size}px "Chakra Petch",system-ui,sans-serif`;cx.font=font;cx.textAlign='right';cx.textBaseline='alphabetic';
+  const dx=.55,dy=.75;
+  cx.save();cx.shadowColor='rgba(0,0,0,.55)';cx.shadowBlur=size*.35;cx.shadowOffsetY=size*.18;cx.fillStyle=side;
+  cx.fillText(str,x+depth*dx,y+depth*dy);cx.restore();
+  for(let i=depth;i>=1;i--){const k=i/depth;cx.fillStyle=side;cx.globalAlpha=1;cx.fillText(str,x+i*dx,y+i*dy);
+    if(i===1){cx.fillStyle='rgba(255,255,255,.18)';cx.fillText(str,x+dx,y+dy);}}
+  const g=cx.createLinearGradient(0,y-size*.8,0,y+size*.1);g.addColorStop(0,'#ffffff');g.addColorStop(.45,face);g.addColorStop(1,side);
+  cx.save();cx.shadowColor=face;cx.shadowBlur=size*.45;cx.fillStyle=g;cx.fillText(str,x,y);cx.restore();
+  cx.lineWidth=Math.max(1,size*.035);cx.strokeStyle='rgba(255,255,255,.75)';cx.lineJoin='round';cx.strokeText(str,x,y);
+  cx.textBaseline='alphabetic';
+}
+function drawCourseTag(){
+  const th=game.th||TH[0],face=hsl(th.h2,100,68),side=hsl(th.h2,85,26),narrow=W<640;
+  let big,small,sub;
+  if(game.kind==='level'){big=String(game.li+1);small='COURSE';sub=`of ${LEVELS.length} · ${LEVELS[game.li].name}`;}
+  else if(game.kind==='daily'){big='DAILY';small='RUN';sub=th.n;}
+  else{big='ENDLESS';small='RUN';sub=th.n;}
+  const size=Math.round(clamp(W*.055,26,54)),depth=Math.max(5,Math.round(size*.16));
+  const xr=W-18-depth*.55,y=(narrow&&game.kind==='level'?96:22)+size*.82;
+  const bt=AU.beat?AU.beat():0,pulse=1+Math.max(0,1-(bt%1)*4)*.035;
+  cx.save();cx.translate(xr,y);cx.transform(1,-.05,0,1,0,0);cx.scale(pulse,pulse);
+  text3D(big,0,0,size,face,side,depth);
+  cx.font=`800 ${size}px "Chakra Petch",system-ui,sans-serif`;const bw=cx.measureText(big).width;
+  const ss=Math.round(size*.34);
+  text3D(small,-bw-size*.18,-size*.36,ss,'#ffffff',side,Math.max(2,Math.round(ss*.14)));
+  cx.font=`600 ${Math.round(size*.3)}px "Chakra Petch",system-ui,sans-serif`;cx.textAlign='right';cx.fillStyle='rgba(255,255,255,.85)';
+  cx.fillText(sub,0,size*.42);
+  cx.restore();cx.textAlign='center';
+}
 function drawHUD(U){
-  const p=game.p;if(!p)return;cx.textAlign='center';
+  const p=game.p;if(!p)return;try{drawCourseTag();}catch(e){}cx.textAlign='center';
   const font=(w,s)=>`${w} ${s}px "Chakra Petch",system-ui,sans-serif`;
   if(game.kind==='level'){
     const bw=Math.min(W*0.42,380),bx=(W-bw)/2,by=22,pct=clamp(game.pctShow,0,1),c=game.practice?'#7ef2b0':MODES[p.mode].c;
