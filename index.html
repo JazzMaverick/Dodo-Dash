@@ -540,7 +540,10 @@ function flyIn(b,i0){
     const mid=(b.ceil??5)/2,cy=o.y+(o.h||1)/2;
     o.mv={tx:o.x-13,len:5.5,dy:(o.t==='orb'||cy>mid)?7:-(o.y+(o.h||1)+0.6)};}
 }
+const GROUND_KMAX=1.32;
 function addSection(b,mode,n,opt){
+  // on the hardest courses, jumping forms never run faster than this: their fixed-size stairs stay jumpable
+  if(b.d>1&&(mode==='cube'||mode==='mech')&&(opt.k||b.k)>GROUND_KMAX)opt=Object.assign({},opt,{k:GROUND_KMAX});
   if(b.inv)invEnd(b);
   boundary(b,mode,opt);
   if(opt.inv&&(mode==='cube'||mode==='mech'))invStart(b);
@@ -562,7 +565,7 @@ function decorate(b,to){
   }
 }
 function buildLevel(i){
-  const def=LEVELS[i],k0=(def.sec[0][2]&&def.sec[0][2].k)||1;
+  const def=LEVELS[i];let k0=(def.sec[0][2]&&def.sec[0][2].k)||1;if(def.d>1&&(def.sec[0][0]==='cube'||def.sec[0][0]==='mech'))k0=Math.min(k0,GROUND_KMAX);
   const b=new Builder(5000+i*7919,def.d,k0,TH[def.th]);
   for(const [mode,n,opt] of def.sec)addSection(b,mode,n,opt||{});
   if(b.inv)invEnd(b);
@@ -2798,7 +2801,7 @@ $('#gfxBtn').addEventListener('click',()=>{save.flat=GPU.on;persist();GPU.setOn(
 
 
 /* ================= AI autopilot ================= */
-const AI={on:save.ai!==false,plan:[],sub:0,STEP:8,HOR:64,BUDGET:600,MS:3,BEAM:20,BEAM_MS:14,trace:[],ok:true};
+const AI={on:save.ai!==false,plan:[],sub:0,STEP:8,HOR:64,BUDGET:600,BEAM:20,BEAM_NODES:2600,trace:[],ok:true};
 function aiSet(h){
   if(h){if(!input.held){input.buf=0.12;if(!SIM){const p=game.p;if(p&&!p.dead)FX.ring(p.x+.5,p.y+.5,'#7ef2b0',.45,.85,.16);}}input.held=true;}
   else input.held=false;
@@ -2839,7 +2842,7 @@ function aiPlan(){
     for(let k=0;k<2&&!stop;k++){
       if(k)simLoad(st);
       const a=k?1-pref:pref,r=step(a);
-      nodes++;if(nodes>AI.BUDGET||((nodes&15)===0&&performance.now()-t0>AI.MS))stop=true;
+      nodes++;if(nodes>AI.BUDGET)stop=true;
       if(r<0)continue;
       const kk=d+'|'+ckey();if(seen.has(kk))continue;seen.add(kk);
       path.push(a);pos.push(game.p.x+.5,game.p.y+.5);
@@ -2858,7 +2861,7 @@ function aiPlan(){
       simLoad(root);
       const save_=()=>({s:simSave(),ids:simUsed.slice(rootU)});
       const load_=n=>{while(simUsed.length>rootU)game.used.delete(simUsed.pop());for(const id of n.ids){game.used.add(id);simUsed.push(id);}simLoad(n.s);};
-      let beam=[{n:save_(),path:[],pos:[],y:game.p.y}],done=null;const B=AI.BEAM,cap=t0+AI.BEAM_MS;
+      let beam=[{n:save_(),path:[],pos:[],y:game.p.y}],done=null;const B=AI.BEAM,cap=nodes+AI.BEAM_NODES;
       for(let d=0;d<H&&!done;d++){
         const next=new Map();
         for(const nd of beam){
@@ -2869,14 +2872,14 @@ function aiPlan(){
             if(r>0){done=c;break;}
             const k=ckey();if(!next.has(k))next.set(k,c);
           }
-          if(done||performance.now()>cap)break;
+          if(done||nodes>cap)break;
         }
         if(done||!next.size)break;
         let arr=[...next.values()];
         if(arr.length>B){arr.sort((u,v)=>u.y-v.y);const pick=[];for(let i=0;i<B;i++)pick.push(arr[Math.round(i*(arr.length-1)/(B-1))]);arr=pick;}
         beam=arr;
         if(d+1>bestD){const m=arr[arr.length>>1];bestD=d+1;best=m.path;bestPos=m.pos;}
-        if(performance.now()>cap)break;
+        if(nodes>cap)break;
       }
       if(done){ok=true;best=done.path;bestPos=done.pos;}
       else if(bestD>=H)ok=true;
